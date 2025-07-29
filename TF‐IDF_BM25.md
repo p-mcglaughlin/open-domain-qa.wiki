@@ -1,1 +1,54 @@
-TODO
+# Keyword Matching (BM 25)
+Many early ODQA works leveraged classical IR techniques that were developed and perfected through decades of research and real world use. These traditional, non-machine learning based approaches rely on keyword matching. Intuitively, we find documents that frequently use the words appearing in the user's query, and give more weight (importance) to rarer words. Consider the following example:
+
+    Document 1: Alice's best friend is Bob. She loves Mexican food. Cats are her favorite animal.
+    
+    Document 2: Bob has a best friend named Alice. His favorite food is pizza. Bob likes anime.
+
+    Query 1: Who's favorite food is Mexican?
+
+There is no exact match for the phrase 'favorite food is Mexican'. Instead, we check if individual query terms (words) are present in a document, regardless of their order. This is called a bag-of-words model. Document 1 uses the query key words: **is**, **Mexican**, **food**, **favorite**. Document 2 uses: **is**, **favorite**, **food**. 
+
+How do we determine which of these matching terms are most important? The term frequency - inverse document frequency ([TF-IDF](https://en.wikipedia.org/wiki/Tf%E2%80%93idf)) technique uses two heuristics:
+- ***H1***. The more frequently a word appears in a document the more likely it is to be an important, e.g., a document that mentions soccer 50 times is probably about soccer (or at least closely related).
+- ***H2***. Specific terms (like **Mexican**) are probably more important in determining relevance than generic ones (like **is**). Therefore, rarer words (occuring if fewer documents) should be given more weight.
+
+In the above example, the terms: **is**, **favorite**, and **food**; occur in both documents with same frequency, so they don't provide much guidance as to which is more relevant. However, the term **Mexican** only appears in Document 1. Since this term is rare (more specific), it should be given more weight. Then, Document 1 is more relevant to the query.
+
+TF-IDF formalizes these heuristics, providing a way to weight each term $t$ in a document $d$: 
+- **Term frequency** - $tf(t,d) = $ number of times $t$ occurs in $d$. 
+- **Inverse document frequency** - A weighting factor that increases with the rarity of term $t$ across all documents. Let $N$ be the number of documents, and $n(t)$ be the number documents that contain the term $t$. The inverse document frequency is: $idf(t) = \log(\frac{N}{n(t)})$.
+
+Observe that if the number of documents containing the term $t$ is small: $n(t) \ll N$, then $idf(t)$ is large. Conversly, if term $t$ is common: $n(t) \approx N$, then $idf(t) \approx 0$.
+
+We define the weight for term $t$ in document $d$ as: $tf(t,d)\times idf(t)$.
+The overall score for document $d$ given query $q$ is the sum of term weights for each term $t$ in the query: $\sum_{t\in q} tf(t,d)\times idf(t)$.
+
+*Note:* TF-IDF is really more a family of algorithms with many [variations](https://nlp.stanford.edu/IR-book/html/htmledition/variant-tf-idf-functions-1.html) on the exact form of $tf$ and $idf$. The most famous of these is BM25 (BM stands for best matching). There is a handwavy theoretical connection to [information theory](https://en.wikipedia.org/wiki/Information_theory) to justify the $\log$ in the $idf(t)$ formula, but in practice it just helps to limit the significance we can assign to any individual term. TF-IDF algorithms are also refered to as full-text search or lexical search.
+
+*Note:* Common words like: a, the, is; are called [stop words](https://en.wikipedia.org/wiki/Stop_word). In some applications they are removed, but since they occur in nearly every document their $idf(t)$ weight will be nearly zero.
+
+### Advantages
+1. Simple and intuitive approach makes it easy to understand why documents are considered more relevant to a query.
+2. The method was first proposed in the 1970's and has been used in production settings for decades. As such, there is an enormous amount of resources: research, textbooks, blog posts, youtube videos, etc; to help with implementation details and tricks to improve search performance.
+3. Related to the above, there are a number good open source implementations:
+    - The Wikipedia search api: https://www.mediawiki.org/wiki/API:Search.
+    - Python packages: bm25s and rank_bm25, allow for small scale local tests without the need to setup a database.
+    - Production ready open source implementations: [Apache Solr](https://solr.apache.org/) and [OpenSearch](https://opensearch.org/).
+
+### Disadvantages
+TF-IDF's simplicity is a double edged sword.
+1. The bag-of-words approach might be overly simplistic; sometimes word order matters. For example, a search for 'San Jose earthquakes' probably refers to a soccer team, while 'earthquakes San Jose' probably means earthquakes that affected San Jose. Search engines allow for phrase matching using [positional indexes](https://nlp.stanford.edu/IR-book/html/htmledition/positional-postings-and-phrase-queries-1.html). While this resolves the simple phrase matching problem in 'San Jose earthquakes', it is not a complete solution to 'understanding' user queries.
+2. TF-IDF does not understand the meaning of a query. Consider a modified version of the earlier example with a new query:
+
+    Document 1: Alice's best friend is Bob. She likes Mexican food. Cats are her favorite animal.
+    
+    Document 2: Bob has a best friend named Alice. His favorite food is pizza. Bob likes anime.
+
+    Document 3: This text ensures that at least one document does not reference either person or use query terms.
+
+    Query 1: Who's best friend is Bob?
+
+Document 1 probably should be more relevant, it even contains the exact phrase 'best friend is Bob'. Notice that the terms: **best**, **friend**, **is**; occur in both Documents 1 and 2 with the same frequency. Thus, they contribute the same score to both documents. The 'tie breaking' term **Bob** occurs more freuqently in Document 2, so TF-IDF based algorithms deem it more relevant. 
+
+The examples above illustrate some of the challenges in QA tasks. The system really needs to understand what the question means, and what information is available in its document knowledge base.
