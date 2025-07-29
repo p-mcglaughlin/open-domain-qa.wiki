@@ -2,7 +2,9 @@
 Many early QA works leveraged classical IR techniques that were developed through decades of research and real world use. These traditional, non-machine learning based approaches rely on keyword matching. Intuitively, we find documents that frequently use the words appearing in the user's query, and give more weight (importance) to rarer words. Consider the following example:
 
 > Document 1: Alice's best friend is Bob. She loves Mexican food. Cats are her favorite animal.
+
 > Document 2: Bob has a best friend named Alice. His favorite food is pizza. Bob likes anime.
+
 > Query: Who's favorite food is Mexican?
 
 There is no exact match for the phrase 'favorite food is Mexican'. Instead, we check if individual query terms (words) are present in a document, regardless of their order. This is called a bag-of-words model. Document 1 uses the query key words: **is**, **Mexican**, **food**, **favorite**. Document 2 uses: **is**, **favorite**, **food**. 
