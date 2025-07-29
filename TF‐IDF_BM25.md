@@ -1,32 +1,30 @@
 # Keyword Matching (BM 25)
-Many early ODQA works leveraged classical IR techniques that were developed through decades of research and real world use. These traditional, non-machine learning based approaches rely on keyword matching. Intuitively, we find documents that frequently use the words appearing in the user's query, and give more weight (importance) to rarer words. Consider the following example:
+Many earlyvQA works leveraged classical IR techniques that were developed through decades of research and real world use. These traditional, non-machine learning based approaches rely on keyword matching. Intuitively, we find documents that frequently use the words appearing in the user's query, and give more weight (importance) to rarer words. Consider the following example:
 
-    Document 1: Alice's best friend is Bob. She loves Mexican food. Cats are her favorite animal.
-    
-    Document 2: Bob has a best friend named Alice. His favorite food is pizza. Bob likes anime.
-
-    Query 1: Who's favorite food is Mexican?
+> Document 1: Alice's best friend is Bob. She loves Mexican food. Cats are her favorite animal.
+> Document 2: Bob has a best friend named Alice. His favorite food is pizza. Bob likes anime.
+> Query: Who's favorite food is Mexican?
 
 There is no exact match for the phrase 'favorite food is Mexican'. Instead, we check if individual query terms (words) are present in a document, regardless of their order. This is called a bag-of-words model. Document 1 uses the query key words: **is**, **Mexican**, **food**, **favorite**. Document 2 uses: **is**, **favorite**, **food**. 
 
 How do we determine which of these matching terms are most important? The term frequency - inverse document frequency ([TF-IDF](https://en.wikipedia.org/wiki/Tf%E2%80%93idf)) technique uses two heuristics:
-- ***H1***. The more frequently a word appears in a document the more likely it is to be an important, e.g., a document that mentions soccer 50 times is probably about soccer (or at least closely related).
-- ***H2***. Specific terms (like **Mexican**) are probably more important in determining relevance than generic ones (like **is**). Therefore, rarer words (occuring if fewer documents) should be given more weight.
+- ***H1***. The more frequently a word appears in a document, the more likely it is to be an important, e.g., a document that mentions tacos 50 times is probably about tacos (or at least closely related).
+- ***H2***. Specific terms (like **Mexican**) are probably more important in determining relevance than generic ones (like **is**). Therefore, rarer words (occurring if fewer documents) should be given more weight.
 
 In the above example, the terms: **is**, **favorite**, and **food**; occur in both documents with same frequency, so they don't provide much guidance as to which is more relevant. However, the term **Mexican** only appears in Document 1. Since this term is rare (more specific), it should be given more weight. Then, Document 1 is more relevant to the query.
 
 TF-IDF formalizes these heuristics, providing a way to weight each term $t$ in a document $d$: 
 - **Term frequency** - $tf(t,d) = $ number of times $t$ occurs in $d$. 
-- **Inverse document frequency** - A weighting factor that increases with the rarity of term $t$ across all documents. Let $N$ be the number of documents, and $n(t)$ be the number documents that contain the term $t$. The inverse document frequency is: $idf(t) = \log(\frac{N}{n(t)})$.
+- **Inverse document frequency** - A weighting factor that increases with the rarity of term $t$ across all documents. Let $N$ be the number of documents, and $n(t)$ be the number documents that contain the term $t$. The inverse document frequency is: $$idf(t) = \log(\frac{N}{n(t)}).$$
+- We define the weight for term $t$ in document $d$ as: $tf(t,d)\times idf(t)$.
 
-Observe that if the number of documents containing the term $t$ is small: $n(t) \ll N$, then $idf(t)$ is large. Conversly, if term $t$ is common: $n(t) \approx N$, then $idf(t) \approx 0$.
+Observe that if the number of documents containing the term $t$ is small: $n(t) \ll N$, then $idf(t)$ is large. Conversely, if term $t$ is common: $n(t) \approx N$, then $idf(t) \approx 0$.
 
-We define the weight for term $t$ in document $d$ as: $tf(t,d)\times idf(t)$.
 The overall score for document $d$ given query $q$ is the sum of term weights for each term $t$ in the query: $\sum_{t\in q} tf(t,d)\times idf(t)$.
 
-*Note:* TF-IDF is really more a family of algorithms with many [variations](https://nlp.stanford.edu/IR-book/html/htmledition/variant-tf-idf-functions-1.html) on the exact form of $tf$ and $idf$. The most famous of these is BM25 (BM stands for best matching). There is a handwavy theoretical connection to [information theory](https://en.wikipedia.org/wiki/Information_theory) to justify the $\log$ in the $idf(t)$ formula, but in practice it just helps to limit the significance we can assign to any individual term. TF-IDF algorithms are also refered to as full-text search or lexical search.
-
 *Note:* Common words like: a, the, is; are called [stop words](https://en.wikipedia.org/wiki/Stop_word). In some applications they are removed, but since they occur in nearly every document their $idf(t)$ weight will be nearly zero.
+
+TF-IDF is really more a family of algorithms with many [variations](https://nlp.stanford.edu/IR-book/html/htmledition/variant-tf-idf-functions-1.html) on the exact form of $tf$ and $idf$. The most famous of these is BM25 (BM stands for best matching). There is a handwavy theoretical connection to [information theory](https://en.wikipedia.org/wiki/Information_theory) to justify the $\log$ in the $idf(t)$ formula, but in practice it just helps to limit the significance we can assign to any individual term. TF-IDF algorithms are also refered to as full-text search or lexical search.
 
 ### Advantages
 1. Simple and intuitive approach makes it easy to understand why documents are considered more relevant to a query.
