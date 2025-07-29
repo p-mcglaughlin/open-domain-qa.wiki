@@ -1,5 +1,5 @@
 # Keyword Matching (BM 25)
-Many early ODQA works leveraged classical IR techniques that were developed and perfected through decades of research and real world use. These traditional, non-machine learning based approaches rely on keyword matching. Intuitively, we find documents that frequently use the words appearing in the user's query, and give more weight (importance) to rarer words. Consider the following example:
+Many early ODQA works leveraged classical IR techniques that were developed through decades of research and real world use. These traditional, non-machine learning based approaches rely on keyword matching. Intuitively, we find documents that frequently use the words appearing in the user's query, and give more weight (importance) to rarer words. Consider the following example:
 
     Document 1: Alice's best friend is Bob. She loves Mexican food. Cats are her favorite animal.
     
