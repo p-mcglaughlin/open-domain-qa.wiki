@@ -17,7 +17,8 @@ In the above example, the terms: **is**, **favorite**, and **food**; occur in bo
 
 TF-IDF formalizes these heuristics, providing a way to weight each term $t$ in a document $d$: 
 - **Term frequency** - $tf(t,d) = $ number of times $t$ occurs in $d$. 
-- **Inverse document frequency** - A weighting factor that increases with the rarity of term $t$ across all documents. Let $N$ be the number of documents, and $n(t)$ be the number documents that contain the term $t$. The inverse document frequency is: $$idf(t) = \log(\frac{N}{n(t)}).$$
+- **Inverse document frequency** - A weighting factor that increases with the rarity of term $t$ across all documents. Let $N$ be the number of documents, and $n(t)$ be the number documents that contain the term $t$. The inverse document frequency is: 
+$$idf(t) = \log(\frac{N}{n(t)}).$$
 - We define the weight for term $t$ in document $d$ as: $tf(t,d)\times idf(t)$.
 
 Observe that if the number of documents containing the term $t$ is small: $n(t) \ll N$, then $idf(t)$ is large. Conversely, if term $t$ is common: $n(t) \approx N$, then $idf(t) \approx 0$.
