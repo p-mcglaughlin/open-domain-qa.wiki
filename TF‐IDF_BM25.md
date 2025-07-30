@@ -16,7 +16,7 @@ How do we determine which of these matching terms are most important? The term f
 In the above example, the terms: **is**, **favorite**, and **food**; occur in both documents with same frequency, so they don't provide much guidance as to which is more relevant. However, the term **Mexican** only appears in Document 1. Since this term is rare (more specific), it should be given more weight. Then, Document 1 is more relevant to the query.
 
 TF-IDF formalizes these heuristics, providing a way to weight each term $t$ in a document $d$: 
-- **Term frequency** - $tf(t,d) = $ number of times $t$ occurs in $d$. 
+- **Term frequency** - $tf(t,d) =$ number of times $t$ occurs in $d$. 
 - **Inverse document frequency** - A weighting factor that increases with the rarity of term $t$ across all documents. Let $N$ be the number of documents, and $n(t)$ be the number documents that contain the term $t$. The inverse document frequency is: 
 $$idf(t) = \log(\frac{N}{n(t)}).$$
 - We define the weight for term $t$ in document $d$ as: $tf(t,d)\times idf(t)$.
