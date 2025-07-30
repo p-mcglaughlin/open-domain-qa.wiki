@@ -27,9 +27,12 @@ The overall score for document $d$ given query $q$ is the sum of term weights fo
 
 *Note:* Common words like: a, the, is; are called [stop words](https://en.wikipedia.org/wiki/Stop_word). In some applications they are removed, but since they occur in nearly every document their $idf(t)$ weight will be nearly zero.
 
-TF-IDF is really more a family of algorithms with many [variations](https://nlp.stanford.edu/IR-book/html/htmledition/variant-tf-idf-functions-1.html) on the exact form of $tf$ and $idf$. The most famous of these is BM25 (BM stands for best matching). There is a handwavy theoretical connection to [information theory](https://en.wikipedia.org/wiki/Information_theory) to justify the $\log$ in the $idf(t)$ formula, but in practice it just helps to limit the significance we can assign to any individual term. TF-IDF algorithms are also refered to as full-text search or lexical search.
+*Note:* There is a handwavy theoretical connection to [information theory](https://en.wikipedia.org/wiki/Information_theory) to justify the $\log$ in the $idf(t)$ formula, but in practice it just helps to limit the significance we can assign to any individual term. TF-IDF algorithms are also refered to as full-text search or lexical search.
 
-### Advantages
+# BM25
+
+
+# Advantages
 1. Simple and intuitive approach makes it easy to understand why documents are considered more relevant to a query.
 2. The method was first proposed in the 1970's and has been used in production settings for decades. As such, there is an enormous amount of resources: research, textbooks, blog posts, youtube videos, etc; to help with implementation details and tricks to improve search performance.
 3. Related to the above, there are a number good open source implementations:
@@ -37,7 +40,7 @@ TF-IDF is really more a family of algorithms with many [variations](https://nlp.
     - Python packages: bm25s and rank_bm25, allow for small scale local tests without the need to setup a database.
     - Production ready open source implementations: [Apache Solr](https://solr.apache.org/) and [OpenSearch](https://opensearch.org/).
 
-### Disadvantages
+# Disadvantages
 TF-IDF's simplicity is a double edged sword.
 1. The bag-of-words approach might be overly simplistic; sometimes word order matters. For example, a search for 'San Jose earthquakes' probably refers to a soccer team, while 'earthquakes San Jose' probably means earthquakes that affected San Jose. Search engines allow for phrase matching using [positional indexes](https://nlp.stanford.edu/IR-book/html/htmledition/positional-postings-and-phrase-queries-1.html). While this resolves the simple phrase matching problem in 'San Jose earthquakes', it is not a complete solution to 'understanding' user queries.
 2. TF-IDF does not understand the meaning of a query. Consider a modified version of the earlier example with a new query:
