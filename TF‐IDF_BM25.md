@@ -44,11 +44,13 @@ where $k$ and $b$ are tunable parameters that can improve search performance. Th
 * $k$ determines the term saturation - a large value of $k$ decreases the marginal contribution of repeating a term. 
 * Increasing $b$ penalizes longer documents, and boosts relevance of shorter documents.
 
-In the QA context, we need to find specific portions of articles, say a paragraph, that potentially contain the answer to the user's query. This suggests indexing each paragraph of Wikipedia. However, traditional use cases for BM25 expect much longer documents, like an entire article. This means that default settings of a BM25 implementation might not be appropriate for QA setting. Consider the following query, and the top paragraph returned by BM25:
+In the QA context, we need to find specific portions of articles, say a paragraph, that potentially contain the answer to the user's query. This suggests indexing each paragraph of Wikipedia. However, traditional use cases for BM25 expect much longer documents, like an entire article. This means that default settings of a BM25 implementation might not be appropriate for the QA setting. Consider the following query, and the top paragraph returned by BM25:
 
 > Question: What river runs through Paris?
 
 > Top retrieved paragraph: Farm to Market Road 195 (FM 195) is located in Lamar and Red ***River*** counties. It ***runs*** from US 82 in ***Paris*** northeastward to SH 37 near Albion.
+
+Note that through is a very common English word (a stop word) which means it has essentially no importance in TF-IDF type methods. As such, the retrieved passage contains all 'meaningful' keywords: river, runs, Paris. Further, this paragraph is considerably shorter than average length Wikipedia paragraph, which boosts its relevance in BM25. It may be useful to reduce $b$ to prevent prioritizing short documents when indexing individual paragraphs. 
 
 # Advantages
 B
