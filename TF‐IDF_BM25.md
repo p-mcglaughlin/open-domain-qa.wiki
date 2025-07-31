@@ -34,7 +34,7 @@ Observe that if the number of documents containing the term $t$ is small: $n(t) 
 # BM25
 TF-IDF is really more a family of algorithms with many [variations](https://nlp.stanford.edu/IR-book/html/htmledition/variant-tf-idf-functions-1.html) on the exact form of $tf$ and $idf$. The Best Matching 25 (BM25) is a TF-IDF like ranking function designed to address some of common issues with the original algorithm. The BM25 score for document $d$ given query $q = \{t_1, \dots, t_k \}$ is:
 
-$$ \text{score}(q,d) = \sum_{t\in q} idf(t) \times \frac{tf(t,d) \times (k+1)}{tf(t,d)+k(1-b+b\times \frac{\text{doc len}}{\text{avg doc len}}})$$
+$$ \text{score}(q,d) = \sum_{t\in q} idf(t) \times \frac{tf(t,d) \times (k+1)}{tf(t,d)+k(1-b+b\times \frac{\text{doc len}}{\text{avg doc len}})}$$
 
 
 # Advantages
