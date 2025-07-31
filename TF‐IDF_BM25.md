@@ -1,5 +1,8 @@
 # Keyword Matching (TF-IDF)
-Many early QA works leveraged classical IR techniques that were developed through decades of research and real world use. These traditional, non-machine learning based approaches rely on keyword matching. Intuitively, we find documents that frequently use the words appearing in the user's query, and give more weight (importance) to rarer words. Consider the following example:
+Many early QA works leveraged classical IR techniques that were developed through decades of research and real world use. These traditional, non-machine learning based approaches rely on keyword matching. Intuitively, we find documents that frequently use the words appearing in the user's query, and give more weight (importance) to rarer words. These methods are referred to as term frequency - inverse document frequency ([TF-IDF](https://en.wikipedia.org/wiki/Tf%E2%80%93idf)).
+
+<details>
+<summary>Motivating example:</summary>
 
 > Document 1: Alice's best friend is Bob. She loves Mexican food. Cats are her favorite animal.
 
@@ -9,13 +12,14 @@ Many early QA works leveraged classical IR techniques that were developed throug
 
 There is no exact match for the phrase 'favorite food is Mexican'. Instead, we check if individual query terms (words) are present in a document, regardless of their order. This is called a bag-of-words model. Document 1 uses the query key words: **is**, **Mexican**, **food**, **favorite**. Document 2 uses: **is**, **favorite**, **food**. 
 
-How do we determine which of these matching terms are most important? The term frequency - inverse document frequency ([TF-IDF](https://en.wikipedia.org/wiki/Tf%E2%80%93idf)) technique uses two heuristics:
+How do we determine which of these matching terms are most important? The TF-IDF technique uses two heuristics:
 - ***H1***. The more frequently a word appears in a document, the more likely it is to be an important, e.g., a document that mentions tacos 50 times is probably about tacos (or at least closely related).
 - ***H2***. Specific terms (like **Mexican**) are probably more important in determining relevance than generic ones (like **is**). Therefore, rarer words (occurring if fewer documents) should be given more weight.
 
 In the above example, the terms: **is**, **favorite**, and **food**; occur in both documents with same frequency, so they don't provide much guidance as to which is more relevant. However, the term **Mexican** only appears in Document 1. Since this term is rare (more specific), it should be given more weight. Then, Document 1 is more relevant to the query.
+</details>
 
-TF-IDF formalizes these heuristics, providing a way to weight each term $t$ in a document $d$: 
+TF-IDF provides a way to weight each term $t$ in a document $d$: 
 - **Term frequency** -
   
 $$tf(t,d) = \text{ number of times } t \text{ occurs in } d.$$ 
@@ -27,9 +31,11 @@ $$idf(t) = \log\bigg(\frac{N}{n(t)}\bigg).$$
 
 Observe that if the number of documents containing the term $t$ is small: $n(t) \ll N$, then $idf(t)$ is large. Conversely, if term $t$ is common: $n(t) \approx N$, then $idf(t) \approx 0$.
 
-*Note:* There is a handwavy theoretical connection to [information theory](https://en.wikipedia.org/wiki/Information_theory) to justify the $\log$ in the $idf(t)$ formula, but in practice it just helps to limit the significance we can assign to any individual term. TF-IDF algorithms are also refered to as full-text search or lexical search.
+*Note:* There is a hand-wavy theoretical connection to [information theory](https://en.wikipedia.org/wiki/Information_theory) to justify the $\log$ in the $idf(t)$ formula, but in practice it just helps to limit the significance we can assign to any individual term.
 
 *Note:* Common words like: a, the, is; are called [stop words](https://en.wikipedia.org/wiki/Stop_word). In some applications they are removed, but since they occur in nearly every document their $idf(t)$ weight will be nearly zero.
+
+*Note:* TF-IDF algorithms are also referred to as full-text search or lexical search.
 
 # BM25
 TF-IDF is really more a family of algorithms with many [variations](https://nlp.stanford.edu/IR-book/html/htmledition/variant-tf-idf-functions-1.html) on the exact form of $tf$ and $idf$. The Best Matching 25 (BM25) is a TF-IDF like ranking function designed to address some of common issues with the original algorithm. Namely,
