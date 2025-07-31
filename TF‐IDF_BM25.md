@@ -16,20 +16,25 @@ How do we determine which of these matching terms are most important? The term f
 In the above example, the terms: **is**, **favorite**, and **food**; occur in both documents with same frequency, so they don't provide much guidance as to which is more relevant. However, the term **Mexican** only appears in Document 1. Since this term is rare (more specific), it should be given more weight. Then, Document 1 is more relevant to the query.
 
 TF-IDF formalizes these heuristics, providing a way to weight each term $t$ in a document $d$: 
-- **Term frequency** - $tf(t,d) =$ number of times $t$ occurs in $d$. 
-- **Inverse document frequency** - A weighting factor that increases with the rarity of term $t$ across all documents. Let $N$ be the number of documents, and $n(t)$ be the number documents that contain the term $t$. The inverse document frequency is: 
-$$idf(t) = \log(\frac{N}{n(t)}).$$
-- We define the weight for term $t$ in document $d$ as: $tf(t,d)\times idf(t)$.
+- **Term frequency** -
+  
+$$tf(t,d) = \text{ number of times } t \text{ occurs in } d.$$ 
+
+- **Inverse document frequency** - A weighting factor that increases with the rarity of term $t$ across all documents. Let $N$ be the number of documents, and $n(t)$ be the number documents that contain $t$. The inverse document frequency is:
+
+$$idf(t) = \log\bigg(\frac{N}{n(t)}\bigg).$$
+- **Term Weight** - $$tf(t,d)\times idf(t).$$
 
 Observe that if the number of documents containing the term $t$ is small: $n(t) \ll N$, then $idf(t)$ is large. Conversely, if term $t$ is common: $n(t) \approx N$, then $idf(t) \approx 0$.
 
-The overall score for document $d$ given query $q$ is the sum of term weights for each term $t$ in the query: $\sum_{t\in q} tf(t,d)\times idf(t)$.
+*Note:* There is a handwavy theoretical connection to [information theory](https://en.wikipedia.org/wiki/Information_theory) to justify the $\log$ in the $idf(t)$ formula, but in practice it just helps to limit the significance we can assign to any individual term. TF-IDF algorithms are also refered to as full-text search or lexical search.
 
 *Note:* Common words like: a, the, is; are called [stop words](https://en.wikipedia.org/wiki/Stop_word). In some applications they are removed, but since they occur in nearly every document their $idf(t)$ weight will be nearly zero.
 
-*Note:* There is a handwavy theoretical connection to [information theory](https://en.wikipedia.org/wiki/Information_theory) to justify the $\log$ in the $idf(t)$ formula, but in practice it just helps to limit the significance we can assign to any individual term. TF-IDF algorithms are also refered to as full-text search or lexical search.
-
 # BM25
+TF-IDF is really more a family of algorithms with many [variations](https://nlp.stanford.edu/IR-book/html/htmledition/variant-tf-idf-functions-1.html) on the exact form of $tf$ and $idf$. The Best Matching 25 (BM25) is a TF-IDF like ranking function designed to address some of common issues with the original algorithm. The BM25 score for document $d$ given query $q = \{t_1, \dots, t_k \}$ is:
+
+$$ \text{score}(q,d) = \sum_{t\in q} idf(t) \times \frac{tf(t,d) \times (k+1)}{tf(t,d)+k(1-b+b\times \frac{|d|}{\bar{d}}}$$
 
 
 # Advantages
