@@ -74,4 +74,7 @@ TF-IDF's simplicity is a double edged sword.
 
 Document 1 probably should be more relevant, it even contains the exact phrase 'best friend is Bob'. Notice that the terms: **best**, **friend**, **is**; occur in both Documents 1 and 2 with the same frequency. Thus, they contribute the same score to both documents. The 'tie breaking' term **Bob** occurs more freuqently in Document 2, so TF-IDF based algorithms deem it more relevant. 
 
-The examples above illustrate some of the challenges in QA tasks. The system really needs to understand what the question means, and what information is available in its document knowledge base.
+Example
+> Question: What is the name of Abraham Lincoln's wife?
+
+> Top retrieved passage: During Thomas ***Lincoln***'s lifetime, he and his ***wife*** were not invited to ***Abraham***'s wedding and never met ***Abraham***'s ***wife*** or children. David Herbert Donald stated in his 1995 book ***Lincoln*** that "In all his published writings, and indeed, even in reports of hundreds of stories and conversations, he had not one favorable word to say about his father." ***Abraham***, did, however, ***name*** his fourth son Thomas, the choice of which, Donald speculates, "suggested that ***Abraham Lincoln***'s memories of his father were not all unpleasant – and perhaps hinted at guilt for not having attended his funeral."
