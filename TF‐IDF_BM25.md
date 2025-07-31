@@ -32,9 +32,14 @@ Observe that if the number of documents containing the term $t$ is small: $n(t) 
 *Note:* Common words like: a, the, is; are called [stop words](https://en.wikipedia.org/wiki/Stop_word). In some applications they are removed, but since they occur in nearly every document their $idf(t)$ weight will be nearly zero.
 
 # BM25
-TF-IDF is really more a family of algorithms with many [variations](https://nlp.stanford.edu/IR-book/html/htmledition/variant-tf-idf-functions-1.html) on the exact form of $tf$ and $idf$. The Best Matching 25 (BM25) is a TF-IDF like ranking function designed to address some of common issues with the original algorithm. The BM25 score for document $d$ given query $q = \{t_1, \dots, t_k \}$ is:
+TF-IDF is really more a family of algorithms with many [variations](https://nlp.stanford.edu/IR-book/html/htmledition/variant-tf-idf-functions-1.html) on the exact form of $tf$ and $idf$. The Best Matching 25 (BM25) is a TF-IDF like ranking function designed to address some of common issues with the original algorithm. Namely,
+* TF-IDF can favor documents that use one particular keyword many times, rather than matching multiple keywords in the query.
+* Long documents may use keywords many times, even though they are not the subject of the document.
+The BM25 score for document $d$ given query $q = \{t_1, \dots, t_k \}$ is:
 
-$$ \text{score}(q,d) = \sum_{t\in q} idf(t) \times \frac{tf(t,d) \times (k+1)}{tf(t,d)+k(1-b+b\times \frac{\text{doc len}}{\text{avg doc len}})}$$
+$$ \text{score}(q,d) = \sum_{t\in q} idf(t) \times \frac{tf(t,d) \times (k+1)}{tf(t,d)+k\bigg(1-b+b\times \frac{\text{doc len}}{\text{avg doc len}}\bigg)},$$
+
+where $k$ and $d$ are parameters that can be tuned to improve search performance.
 
 
 # Advantages
