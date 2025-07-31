@@ -77,10 +77,28 @@ In some specialized settings, we expect queries to use similar phrasing as the d
 
 > Question: Who is the bad guy in the Lord of the Rings?
 
-Obviously, English speakers know that 'bad guy' is synonymous with villain or antagonist, but BM25 can not directly match keywords. Most implementations allow users to define specific synonyms. While this works for specialized settings, e.g., in financial documents 'overnight rate' $\cong$ 'fed funds rate', we can not define synonyms for *any* topic a user might ask about.
+Obviously, English speakers know that 'bad guy' is synonymous with villain or antagonist, but BM25 can not directly match keywords. Most implementations allow users to define specific synonyms. While this works for specialized settings, e.g., in financial documents 'overnight rate' = 'fed funds rate', we can not define synonyms for *any* topic a user might ask about.
 
-A related problem,  
+A related problem, authors might write articles using specific synonyms that make QA tasks difficult. Consider the innocuous pub quiz question:
 
+> Question: In what year did Oppenheimer with the Academy Award for Best Picture?
+
+A excerpt from the most relevant article according to BM25:
+
+> ... Oppenheimer was nominated for thirteen awards at the ***96th Academy Awards*** and won seven, including Best Picture ...
+
+This passage alone does not provide enough information. The system would need to know that 96th Academy Awards took place in 2024. This example is less of problem with BM25 (or even IR), but it does demonstrate a potential challenge in building an ODQA system.
+
+<details>
+<summary>The complete passage</summary> 
+> The recipient of many accolades, ***Oppenheimer*** was nominated for thirteen ***awards*** at the 96th ***Academy Awards*** and ***won*** seven, including ***Best Picture***, ***Best*** Director (Nolan), ***Best*** Actor (Murphy), and ***Best*** Supporting Actor (Downey). It also ***won*** five Golden Globe ***Awards*** (including ***Best*** Motion ***Picture*** – Drama) and seven British ***Academy*** Film ***Awards*** (including ***Best*** Film), and was named one of the top 10 films of 2023 by the National Board of Review and the American Film Institute.
+
+It is easy to see why the passage is the first result due to frequent use of query terms: academy, award, best, picture, and win/won. 
+
+*Note:* Both mentions of Academy Awards in the Oppenheimer article refer to it as the 96th Academy Awards. 
+</details>
+
+## failing to understand the query
 
 TF-IDF does not understand the meaning of a query. Consider a modified version of the earlier example with a new query:
 
