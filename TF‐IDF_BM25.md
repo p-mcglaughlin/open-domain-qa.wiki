@@ -3,6 +3,7 @@ Many early QA works leveraged classical IR techniques that were developed throug
 
 <details>
 <summary>Motivating example:</summary>
+Consider the following documents and user query.
 
 > Document 1: Alice's best friend is Bob. She loves Mexican food. Cats are her favorite animal.
 
@@ -40,7 +41,7 @@ Observe that if the number of documents containing the term $t$ is small: $n(t) 
 # BM25
 TF-IDF is really more a family of algorithms with many [variations](https://nlp.stanford.edu/IR-book/html/htmledition/variant-tf-idf-functions-1.html) on the exact form of $tf$ and $idf$. The Best Matching 25 (BM25) is a TF-IDF like ranking function designed to address some of common issues with the original algorithm. Namely,
 * TF-IDF can favor documents that use one particular keyword many times, rather than matching multiple keywords in the query.
-* Long documents may use keywords many times, even though they are not the subject of the document.
+* Long documents may use keywords many times (simply because they are long), even though they are not the subject of the document.
 
 The BM25 score for document $d$ given query $q = \{t_1, \dots, t_k \}$ is:
 
@@ -50,27 +51,38 @@ where $k$ and $b$ are tunable parameters that can improve search performance. Th
 * $k$ determines the term saturation - a large value of $k$ decreases the marginal contribution of repeating a term. 
 * Increasing $b$ penalizes longer documents, and boosts relevance of shorter documents.
 
-In the QA context, we need to find specific portions of articles, say a paragraph, that potentially contain the answer to the user's query. This suggests indexing each paragraph of Wikipedia. However, traditional use cases for BM25 expect much longer documents, like an entire article. This means that default settings of a BM25 implementation might not be appropriate for the QA setting. Consider the following query, and the top paragraph returned by BM25:
-
-> Question: What river runs through Paris?
-
-> Top retrieved paragraph: Farm to Market Road 195 (FM 195) is located in Lamar and Red ***River*** counties. It ***runs*** from US 82 in ***Paris*** northeastward to SH 37 near Albion.
-
-Note that through is a very common English word (a stop word) which means it has essentially no importance in TF-IDF type methods. As such, the retrieved passage contains all 'meaningful' keywords: river, runs, Paris. Further, this paragraph is considerably shorter than average length Wikipedia paragraph, which boosts its relevance in BM25. It may be useful to reduce $b$ to prevent prioritizing short documents when indexing individual paragraphs. 
-
 # Advantages
-B
-1. Simple and intuitive approach makes it easy to understand why documents are considered more relevant to a query.
-2. The method was first proposed in the 1970's and has been used in production settings for decades. As such, there is an enormous amount of resources: research, textbooks, blog posts, youtube videos, etc; to help with implementation details and tricks to improve search performance.
-3. Related to the above, there are a number good open source implementations:
+Unsurprisingly, BM25 works well when queries use the same wording as the documents. This happens more frequently when there is standardized terminology, e.g., in medical, legal, or financial documents, or within a specific company's logs.
+
+Some general advantages of using BM25:
+* Simple and intuitive approach makes it easy to understand why documents are considered more relevant to a query.
+* The method was first proposed in the 1970's and has been used in production settings for decades. As such, there is an enormous amount of resources: research, textbooks, blog posts, youtube videos, etc; to help with implementation details and tricks to improve search performance.
+* Related to the above, there are a number good open source implementations:
     - The Wikipedia search api: https://www.mediawiki.org/wiki/API:Search.
     - Python packages: bm25s and rank_bm25, allow for small scale local tests without the need to setup a database.
     - Production ready open source implementations: [Apache Solr](https://solr.apache.org/) and [OpenSearch](https://opensearch.org/).
 
+Some advantages of BM25 over vector embeddings:
+* Building an index is fast and typically requires less memory than embeddings.
+* Doesn't require a model or service to generate embeddings.
+
 # Disadvantages
-TF-IDF's simplicity is a double edged sword.
-1. The bag-of-words approach might be overly simplistic; sometimes word order matters. For example, a search for 'San Jose earthquakes' probably refers to a soccer team, while 'earthquakes San Jose' probably means earthquakes that affected San Jose. Search engines allow for phrase matching using [positional indexes](https://nlp.stanford.edu/IR-book/html/htmledition/positional-postings-and-phrase-queries-1.html). While this resolves the simple phrase matching problem in 'San Jose earthquakes', it is not a complete solution to 'understanding' user queries.
-2. TF-IDF does not understand the meaning of a query. Consider a modified version of the earlier example with a new query:
+Below we provide a few examples to illustrate some of the difficulty using BM25 in the ODQA setting.
+ 
+## Word ordering
+The bag-of-words approach might be overly simplistic; sometimes word order matters. For example, a search for 'San Jose earthquakes' probably refers to a soccer team, while 'earthquakes San Jose' might mean earthquakes that affected San Jose. Search engines allow for phrase matching using [positional indexes](https://nlp.stanford.edu/IR-book/html/htmledition/positional-postings-and-phrase-queries-1.html). While this resolves the simple phrase matching problem in 'San Jose earthquakes', it is not a complete solution to 'understanding' user queries.
+
+## Synonyms
+In some specialized settings, we expect queries to use similar phrasing as the documents, but this assumption is not valid in ODQA. The system should answer questions about anything. Consider the following query:
+
+> Question: Who is the bad guy in the Lord of the Rings?
+
+Obviously, English speakers know that 'bad guy' is synonymous with villain or antagonist, but BM25 can not directly match keywords. Most implementations allow users to define specific synonyms. While this works for specialized settings, e.g., in financial documents 'overnight rate' $\cong$ 'fed funds rate', we can not define synonyms for *any* topic a user might ask about.
+
+A related problem,  
+
+
+TF-IDF does not understand the meaning of a query. Consider a modified version of the earlier example with a new query:
 
     Document 1: Alice's best friend is Bob. She likes Mexican food. Cats are her favorite animal.
     
@@ -81,6 +93,14 @@ TF-IDF's simplicity is a double edged sword.
     Query 1: Who's best friend is Bob?
 
 Document 1 probably should be more relevant, it even contains the exact phrase 'best friend is Bob'. Notice that the terms: **best**, **friend**, **is**; occur in both Documents 1 and 2 with the same frequency. Thus, they contribute the same score to both documents. The 'tie breaking' term **Bob** occurs more freuqently in Document 2, so TF-IDF based algorithms deem it more relevant. 
+
+In the QA context, we need to find specific portions of articles, say a paragraph, that potentially contain the answer to the user's query. This suggests indexing each paragraph of Wikipedia. However, traditional use cases for BM25 expect much longer documents, like an entire article. This means that default settings of a BM25 implementation might not be appropriate for the QA setting. Consider the following query, and the top paragraph returned by BM25:
+
+> Question: What river runs through Paris?
+
+> Top retrieved paragraph: Farm to Market Road 195 (FM 195) is located in Lamar and Red ***River*** counties. It ***runs*** from US 82 in ***Paris*** northeastward to SH 37 near Albion.
+
+Note that through is a very common English word (a stop word) which means it has essentially no importance in TF-IDF type methods. As such, the retrieved passage contains all 'meaningful' keywords: river, runs, Paris. Further, this paragraph is considerably shorter than average length Wikipedia paragraph, which boosts its relevance in BM25. It may be useful to reduce $b$ to prevent prioritizing short documents when indexing individual paragraphs. 
 
 Example
 > Question: What is the name of Abraham Lincoln's wife?
