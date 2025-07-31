@@ -35,14 +35,23 @@ Observe that if the number of documents containing the term $t$ is small: $n(t) 
 TF-IDF is really more a family of algorithms with many [variations](https://nlp.stanford.edu/IR-book/html/htmledition/variant-tf-idf-functions-1.html) on the exact form of $tf$ and $idf$. The Best Matching 25 (BM25) is a TF-IDF like ranking function designed to address some of common issues with the original algorithm. Namely,
 * TF-IDF can favor documents that use one particular keyword many times, rather than matching multiple keywords in the query.
 * Long documents may use keywords many times, even though they are not the subject of the document.
+
 The BM25 score for document $d$ given query $q = \{t_1, \dots, t_k \}$ is:
 
 $$ \text{score}(q,d) = \sum_{t\in q} idf(t) \times \frac{tf(t,d) \times (k+1)}{tf(t,d)+k\bigg(1-b+b\times \frac{\text{doc len}}{\text{avg doc len}}\bigg)},$$
 
-where $k$ and $d$ are parameters that can be tuned to improve search performance.
+where $k$ and $b$ are tunable parameters that can improve search performance. The Elasticsearch documentation contains a detailed [overview of these variables](https://www.elastic.co/blog/practical-bm25-part-2-the-bm25-algorithm-and-its-variables). Roughly, 
+* $k$ determines the term saturation - a large value of $k$ decreases the marginal contribution of repeating a term. 
+* Increasing $b$ penalizes longer documents, and boosts relevance of shorter documents.
 
+In the QA context, we need to find specific portions of articles, say a paragraph, that potentially contain the answer to the user's query. This suggests indexing each paragraph of Wikipedia. However, traditional use cases for BM25 expect much longer documents, like an entire article. This means that default settings of a BM25 implementation might not be appropriate for QA setting. Consider the following query, and the top paragraph returned by BM25:
+
+> Question: What river runs through Paris?
+
+> Top retrieved paragraph: Farm to Market Road 195 (FM 195) is located in Lamar and Red ***River*** counties. It ***runs*** from US 82 in ***Paris*** northeastward to SH 37 near Albion.
 
 # Advantages
+B
 1. Simple and intuitive approach makes it easy to understand why documents are considered more relevant to a query.
 2. The method was first proposed in the 1970's and has been used in production settings for decades. As such, there is an enormous amount of resources: research, textbooks, blog posts, youtube videos, etc; to help with implementation details and tricks to improve search performance.
 3. Related to the above, there are a number good open source implementations:
