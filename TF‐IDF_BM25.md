@@ -5,8 +5,6 @@ Many early QA works leveraged classical IR techniques that were developed throug
 <summary>Motivating example:</summary>
 Consider the following documents and user query.
 
-
-***
 > Document 1: Alice's best friend is Bob. She loves Mexican food. Cats are her favorite animal.
 
 > Document 2: Bob has a best friend named Alice. His favorite food is pizza. Bob likes anime.
