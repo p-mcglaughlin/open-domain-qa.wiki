@@ -79,9 +79,18 @@ In some specialized settings, we expect queries to use similar phrasing as the d
 
 Obviously, English speakers know that 'bad guy' is synonymous with villain or antagonist, but BM25 can not directly match keywords. Most implementations allow users to define specific synonyms. While this works for specialized settings, e.g., in financial documents 'overnight rate' = 'fed funds rate', we can not define synonyms for *any* topic a user might ask about.
 
-## failing to understand the query
+## Need to adjust BM25 parameters
+In the QA context, we need to find specific portions of articles, say a paragraph, that potentially contain the answer to the user's query. This suggests indexing each paragraph of Wikipedia. However, traditional use cases for BM25 expect much longer documents, like an entire article. This means that default settings of a BM25 implementation might not be appropriate for the QA setting. Consider the following query, and the top paragraph returned by BM25:
 
-TF-IDF does not understand the meaning of a query. Consider a modified version of the earlier example with a new query:
+> Question: What river runs through Paris?
+
+> Top retrieved paragraph: Farm to Market Road 195 (FM 195) is located in Lamar and Red ***River*** counties. It ***runs*** from US 82 in ***Paris*** northeastward to SH 37 near Albion.
+
+Note that through is a very common English word (a stop word) which means it has essentially no importance in TF-IDF type methods. As such, the retrieved passage contains all 'meaningful' keywords: river, runs, Paris. Further, this paragraph is considerably shorter than average length Wikipedia paragraph, which boosts its relevance in BM25. It may be useful to reduce $b$ to prevent prioritizing short documents when indexing individual paragraphs. Unfortunately, the parameters $b$ and $k$ need to be selected at index creation which makes experimenting with different values time consuming.
+
+## Failing to understand the query
+
+When matching keywords, prioritizing rare words can yield worse results. Consider a modified version of the motivating example:
 
     Document 1: Alice's best friend is Bob. She likes Mexican food. Cats are her favorite animal.
     
@@ -92,14 +101,6 @@ TF-IDF does not understand the meaning of a query. Consider a modified version o
     Query 1: Who's best friend is Bob?
 
 Document 1 probably should be more relevant, it even contains the exact phrase 'best friend is Bob'. Notice that the terms: **best**, **friend**, **is**; occur in both Documents 1 and 2 with the same frequency. Thus, they contribute the same score to both documents. The 'tie breaking' term **Bob** occurs more freuqently in Document 2, so TF-IDF based algorithms deem it more relevant. 
-
-In the QA context, we need to find specific portions of articles, say a paragraph, that potentially contain the answer to the user's query. This suggests indexing each paragraph of Wikipedia. However, traditional use cases for BM25 expect much longer documents, like an entire article. This means that default settings of a BM25 implementation might not be appropriate for the QA setting. Consider the following query, and the top paragraph returned by BM25:
-
-> Question: What river runs through Paris?
-
-> Top retrieved paragraph: Farm to Market Road 195 (FM 195) is located in Lamar and Red ***River*** counties. It ***runs*** from US 82 in ***Paris*** northeastward to SH 37 near Albion.
-
-Note that through is a very common English word (a stop word) which means it has essentially no importance in TF-IDF type methods. As such, the retrieved passage contains all 'meaningful' keywords: river, runs, Paris. Further, this paragraph is considerably shorter than average length Wikipedia paragraph, which boosts its relevance in BM25. It may be useful to reduce $b$ to prevent prioritizing short documents when indexing individual paragraphs. 
 
 Example
 > Question: What is the name of Abraham Lincoln's wife?
