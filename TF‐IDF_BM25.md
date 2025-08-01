@@ -92,7 +92,7 @@ Note that through is a very common English word (a stop word) which means it has
 
 ## Failing to understand the query
 
-When matching keywords, prioritizing rare words can yield worse results. Consider a modified version of the motivating example:
+Matching keywords and prioritizing rare words can lead the search in the wrong direction. Consider a modified version of the motivating example:
 
     Document 1: Alice's best friend is Bob. She likes Mexican food. Cats are her favorite animal.
     
@@ -102,9 +102,9 @@ When matching keywords, prioritizing rare words can yield worse results. Conside
 
     Query 1: Who's best friend is Bob?
 
-Document 1 probably should be more relevant, it even contains the exact phrase 'best friend is Bob'. Notice that the terms: **best**, **friend**, **is**; occur in both Documents 1 and 2 with the same frequency. Thus, they contribute the same score to both documents. The 'tie breaking' term **Bob** occurs more frequently in Document 2, so TF-IDF based algorithms deem it more relevant. 
+We need Document 1 to answer the query correctly. Arguably, it should be more relevant, since even contains the exact phrase 'best friend is Bob'. Notice that the terms: **best**, **friend**, **is**; occur in both Documents 1 and 2 with the same frequency. Thus, they contribute the same score to both documents. The 'tie breaking' term **Bob** occurs more frequently in Document 2, so TF-IDF based algorithms deem it more relevant. The issue is in this example is that prioritizing documents that frequently mention Bob gave us documents about Bob. What we really need are documents about people are friends with Bob.
 
-Here is a real example from Wikipedia articles.
+This problems is not hypothetical. Here is a real example from Wikipedia articles.
 > Question: What is the name of Abraham Lincoln's wife?
 
 > Top retrieved passage: During Thomas ***Lincoln***'s lifetime, he and his ***wife*** were not invited to ***Abraham***'s wedding and never met ***Abraham***'s ***wife*** or children. David Herbert Donald stated in his 1995 book ***Lincoln*** that "In all his published writings, and indeed, even in reports of hundreds of stories and conversations, he had not one favorable word to say about his father." ***Abraham***, did, however, ***name*** his fourth son Thomas, the choice of which, Donald speculates, "suggested that ***Abraham Lincoln***'s memories of his father were not all unpleasant – and perhaps hinted at guilt for not having attended his funeral."
