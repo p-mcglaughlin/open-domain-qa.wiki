@@ -5,6 +5,8 @@ Many early QA works leveraged classical IR techniques that were developed throug
 <summary>Motivating example:</summary>
 Consider the following documents and user query.
 
+
+***
 > Document 1: Alice's best friend is Bob. She loves Mexican food. Cats are her favorite animal.
 
 > Document 2: Bob has a best friend named Alice. His favorite food is pizza. Bob likes anime.
@@ -100,9 +102,9 @@ When matching keywords, prioritizing rare words can yield worse results. Conside
 
     Query 1: Who's best friend is Bob?
 
-Document 1 probably should be more relevant, it even contains the exact phrase 'best friend is Bob'. Notice that the terms: **best**, **friend**, **is**; occur in both Documents 1 and 2 with the same frequency. Thus, they contribute the same score to both documents. The 'tie breaking' term **Bob** occurs more freuqently in Document 2, so TF-IDF based algorithms deem it more relevant. 
+Document 1 probably should be more relevant, it even contains the exact phrase 'best friend is Bob'. Notice that the terms: **best**, **friend**, **is**; occur in both Documents 1 and 2 with the same frequency. Thus, they contribute the same score to both documents. The 'tie breaking' term **Bob** occurs more frequently in Document 2, so TF-IDF based algorithms deem it more relevant. 
 
-Example
+Here is a real example from Wikipedia articles.
 > Question: What is the name of Abraham Lincoln's wife?
 
 > Top retrieved passage: During Thomas ***Lincoln***'s lifetime, he and his ***wife*** were not invited to ***Abraham***'s wedding and never met ***Abraham***'s ***wife*** or children. David Herbert Donald stated in his 1995 book ***Lincoln*** that "In all his published writings, and indeed, even in reports of hundreds of stories and conversations, he had not one favorable word to say about his father." ***Abraham***, did, however, ***name*** his fourth son Thomas, the choice of which, Donald speculates, "suggested that ***Abraham Lincoln***'s memories of his father were not all unpleasant – and perhaps hinted at guilt for not having attended his funeral."
