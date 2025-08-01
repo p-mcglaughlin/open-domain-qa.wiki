@@ -94,7 +94,7 @@ When matching keywords, prioritizing rare words can yield worse results. Conside
 
     Document 1: Alice's best friend is Bob. She likes Mexican food. Cats are her favorite animal.
     
-    Document 2: Bob has a <span style='color: blue;'>best</span> friend named Alice. His favorite food is pizza. Bob likes anime.
+    Document 2: Bob has a <span style="color: red;">This text is red.</span> friend named Alice. His favorite food is pizza. Bob likes anime.
 
     Document 3: This text ensures that at least one document does not reference either person or use query terms.
 
